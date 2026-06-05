@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Monitoring Jemuran{% endblock %}
+
+{% block body %}
+<nav class="navbar">
+  <span class="navbar-brand">🌦 Sistem Monitoring Jemuran</span>
+  <span class="navbar-right">
+    <span id="device-dot" class="device-dot offline" title="Status perangkat"></span>
+    <span id="device-name" class="device-name">Arduino_1</span>
+    <a href="/admin" class="admin-link">👤 Admin</a>
+  </span>
+</nav>
+
+<main class="main-grid">
+  <!-- LEFT COLUMN -->
+  <div class="col-left">
+
+    <!-- STATUS CARD -->
+    <div id="status-card" class="card status-card cerah">
+      <div id="status-indicator" class="status-indicator cerah"></div>
+      <div id="status-text" class="status-text">CERAH</div>
+      <div id="kondisi-text" class="kondisi-text">Memuat data…</div>
+      <div id="alarm-banner" class="alarm-banner hidden">
+        ⚠️ HUJAN TERDETEKSI — Segera Angkat Pakaian!
+      </div>
+    </div>
+
+    <!-- LEGEND CARD -->
+    <div class="card legend-card">
+      <h3 class="card-title">Keterangan Status</h3>
+      <div class="legend-item">
+        <span class="legend-dot hujan"></span>
+        <span><strong>HUJAN</strong> — Segera Angkat Pakaian</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot gerimis"></span>
+        <span><strong>GERIMIS</strong> — Waspadai Cuaca</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot cerah"></span>
+        <span><strong>CERAH</strong> — Aman Menjemur</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="col-right">
+
+    <!-- DETAIL CARD -->
+    <div class="card detail-card">
+      <h3 class="card-title">Detail Sensor</h3>
+      <div class="detail-row">
+        <span class="detail-label">Nilai ADC</span>
+        <span id="detail-adc" class="detail-value">—</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Pembaruan Terakhir</span>
+        <span id="detail-time" class="detail-value">—</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Status Perangkat</span>
+        <span id="detail-device" class="detail-value">Menghubungkan…</span>
+      </div>
+    </div>
+
+    <!-- STATS MINI CARD -->
+    <div class="card stats-card">
+      <h3 class="card-title">Statistik 24 Jam Terakhir</h3>
+      <div class="stat-row">
+        <span class="stat-label cerah-text">CERAH</span>
+        <div class="progress-track">
+          <div id="bar-cerah" class="progress-bar cerah-bar" style="width:0%"></div>
+        </div>
+        <span id="pct-cerah" class="stat-pct">0%</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label gerimis-text">GERIMIS</span>
+        <div class="progress-track">
+          <div id="bar-gerimis" class="progress-bar gerimis-bar" style="width:0%"></div>
+        </div>
+        <span id="pct-gerimis" class="stat-pct">0%</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label hujan-text">HUJAN</span>
+        <div class="progress-track">
+          <div id="bar-hujan" class="progress-bar hujan-bar" style="width:0%"></div>
+        </div>
+        <span id="pct-hujan" class="stat-pct">0%</span>
+      </div>
+    </div>
+
+    <!-- HISTORY TABLE -->
+    <div class="card history-card">
+      <div class="history-header">
+        <h3 class="card-title">Riwayat Pembacaan</h3>
+        <div class="pagination-controls">
+          <button id="btn-prev" class="btn-page" disabled>&#8249;</button>
+          <span id="page-info" class="page-info">Hal 1</span>
+          <button id="btn-next" class="btn-page">&#8250;</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Status</th>
+              <th>Nilai ADC</th>
+              <th>Kondisi</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="4" class="empty-row">Memuat riwayat…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  Last sync: <span id="last-sync">—</span>
+</footer>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Kelola Data — Admin Monitoring Jemuran{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+{% endblock %}
+
+{% block body %}
+<nav class="admin-navbar">
+  <a href="{{ url_for('admin_index') }}" class="admin-navbar-brand">
+    🌦 Sistem Monitoring Jemuran — Admin
+  </a>
+  <div class="admin-nav-links">
+    <a href="{{ url_for('admin_index') }}">Dashboard</a>
+    <a href="{{ url_for('admin_config') }}">Konfigurasi</a>
+    <a href="{{ url_for('admin_data') }}" class="active">Kelola Data</a>
+    <a href="{{ url_for('admin_logout') }}" class="nav-logout">Logout</a>
+  </div>
+</nav>
+
+<div class="admin-page">
+  <div class="admin-container">
+    <h2 class="admin-page-title">📋 Kelola Data Sensor</h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+      {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="admin-card">
+      <!-- Filter bar -->
+      <form method="get" action="{{ url_for('admin_data') }}" class="filter-bar">
+        <label for="status-filter">Filter Status:</label>
+        <select id="status-filter" name="status" onchange="this.form.submit()">
+          <option value=""    {% if not status_filter %}selected{% endif %}>Semua Status</option>
+          <option value="HUJAN"   {% if status_filter == 'HUJAN'   %}selected{% endif %}>HUJAN</option>
+          <option value="GERIMIS" {% if status_filter == 'GERIMIS' %}selected{% endif %}>GERIMIS</option>
+          <option value="CERAH"   {% if status_filter == 'CERAH'   %}selected{% endif %}>CERAH</option>
+        </select>
+        <span style="font-size:.82rem;color:var(--color-muted);">
+          {{ total }} record ditemukan
+        </span>
+      </form>
+
+      <!-- Data table -->
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Timestamp (WIB)</th>
+              <th>Nilai ADC</th>
+              <th>Status</th>
+              <th>Kondisi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if rows %}
+            {% for r in rows %}
+            {% set s = r['status_cuaca'] %}
+            <tr class="row-{{ s | lower }}">
+              <td>{{ r['id'] }}</td>
+              <td>{{ r['timestamp'] }}</td>
+              <td>{{ r['raw_value'] }}</td>
+              <td><span class="badge-{{ s | lower }}">{{ s }}</span></td>
+              <td>{{ r['kondisi_jemuran'] }}</td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+              <td colspan="5" style="text-align:center;color:var(--color-muted);padding:2rem;">
+                Belum ada data.
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {% if total_pages > 1 %}
+      <div class="pagination">
+        {% if page > 1 %}
+          <a href="{{ url_for('admin_data', page=page-1, status=status_filter) }}">‹ Sebelumnya</a>
+        {% else %}
+          <span class="disabled">‹ Sebelumnya</span>
+        {% endif %}
+
+        {% for p in range(1, total_pages + 1) %}
+          {% if p == page %}
+            <span class="current">{{ p }}</span>
+          {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+            <a href="{{ url_for('admin_data', page=p, status=status_filter) }}">{{ p }}</a>
+          {% elif p == page - 3 or p == page + 3 %}
+            <span>…</span>
+          {% endif %}
+        {% endfor %}
+
+        {% if page < total_pages %}
+          <a href="{{ url_for('admin_data', page=page+1, status=status_filter) }}">Berikutnya ›</a>
+        {% else %}
+          <span class="disabled">Berikutnya ›</span>
+        {% endif %}
+      </div>
+      <p style="font-size:.78rem;color:var(--color-muted);margin-top:.5rem;">
+        Halaman {{ page }} dari {{ total_pages }} ({{ total }} record)
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- Delete zone -->
+    <form id="delete-form" method="post" action="{{ url_for('admin_data_delete') }}">
+      <div class="delete-zone">
+        <span style="color:var(--color-hujan);font-size:1.2rem;">🗑</span>
+        <label for="delete-days">Hapus data lebih dari</label>
+        <input type="number" id="delete-days" name="days" value="30" min="0" />
+        <label>hari yang lalu</label>
+        <button type="submit" class="btn-danger">Hapus</button>
+        <span style="font-size:.78rem;color:var(--color-muted);">Tindakan ini tidak dapat dibatalkan.</span>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

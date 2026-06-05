@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Konfigurasi — Admin Monitoring Jemuran{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+{% endblock %}
+
+{% block body %}
+<nav class="admin-navbar">
+  <a href="{{ url_for('admin_index') }}" class="admin-navbar-brand">
+    🌦 Sistem Monitoring Jemuran — Admin
+  </a>
+  <div class="admin-nav-links">
+    <a href="{{ url_for('admin_index') }}">Dashboard</a>
+    <a href="{{ url_for('admin_config') }}" class="active">Konfigurasi</a>
+    <a href="{{ url_for('admin_data') }}">Kelola Data</a>
+    <a href="{{ url_for('admin_logout') }}" class="nav-logout">Logout</a>
+  </div>
+</nav>
+
+<div class="admin-page">
+  <div class="admin-container" style="max-width:640px;">
+    <h2 class="admin-page-title">⚙ Konfigurasi Sistem</h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+      {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="admin-card">
+      <form method="post" action="{{ url_for('admin_config') }}">
+
+        <div class="form-group">
+          <label for="input-threshold-hujan">Batas Nilai HUJAN (nilai ADC &lt; X)</label>
+          <input type="number" id="input-threshold-hujan" name="threshold_hujan"
+                 min="0" max="1022" required
+                 value="{{ config['threshold_hujan'] if config else 400 }}" />
+          <span class="form-hint">Sensor ≤ nilai ini → kondisi HUJAN. Kisaran: 0 – 1022.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="input-threshold-gerimis">Batas Nilai GERIMIS (nilai ADC &lt; X)</label>
+          <input type="number" id="input-threshold-gerimis" name="threshold_gerimis"
+                 min="1" max="1023" required
+                 value="{{ config['threshold_gerimis'] if config else 700 }}" />
+          <span class="form-hint">Sensor ≤ nilai ini (dan &gt; HUJAN) → kondisi GERIMIS. Kisaran: 1 – 1023.</span>
+        </div>
+
+        <!-- Threshold diagram -->
+        <div class="threshold-diagram">
+          <div class="threshold-diagram-title">Visualisasi Rentang Nilai ADC (0 – 1023)</div>
+          <div class="diagram-track">
+            <div id="seg-hujan"   class="diagram-seg hujan"
+                 style="flex:{{ config['threshold_hujan']   if config else 400 }}">HUJAN</div>
+            <div id="seg-gerimis" class="diagram-seg gerimis"
+                 style="flex:{{ (config['threshold_gerimis'] - config['threshold_hujan']) if config else 300 }}">GERIMIS</div>
+            <div id="seg-cerah"   class="diagram-seg cerah"
+                 style="flex:{{ (1023 - config['threshold_gerimis']) if config else 323 }}">CERAH</div>
+          </div>
+          <div class="diagram-labels">
+            <span>0</span>
+            <span>HUJAN &lt; <strong id="label-th">{{ config['threshold_hujan'] if config else 400 }}</strong></span>
+            <span>GERIMIS &lt; <strong id="label-tg">{{ config['threshold_gerimis'] if config else 700 }}</strong></span>
+            <span>1023</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="interval_baca">Interval Pembacaan (ms)</label>
+          <input type="number" id="interval_baca" name="interval_baca"
+                 min="500" max="10000" step="500" required
+                 value="{{ config['interval_baca'] if config else 2000 }}" />
+          <span class="form-hint">Waktu antar pembacaan sensor, dalam milidetik (500 – 10.000).</span>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" id="alarm_aktif" name="alarm_aktif"
+                 {% if config and config['alarm_aktif'] %}checked{% endif %} />
+          <label for="alarm_aktif">Aktifkan Alarm Buzzer saat HUJAN terdeteksi</label>
+        </div>
+
+        <div style="display:flex;gap:.75rem;align-items:center;margin-top:1rem;">
+          <button type="submit" class="btn-primary">Simpan Konfigurasi</button>
+          <a href="{{ url_for('admin_index') }}" class="btn-secondary">Batal</a>
+        </div>
+      </form>
+    </div>
+
+    {% if config %}
+    <div class="admin-card" style="margin-top:1rem;font-size:.82rem;color:var(--color-muted);">
+      Terakhir diperbarui: {{ config['updated_at'] }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

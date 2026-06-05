@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Admin — Monitoring Jemuran{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+{% endblock %}
+
+{% block body %}
+<nav class="admin-navbar">
+  <a href="{{ url_for('admin_index') }}" class="admin-navbar-brand">
+    🌦 Sistem Monitoring Jemuran — Admin
+  </a>
+  <div class="admin-nav-links">
+    <a href="{{ url_for('admin_index') }}" class="active">Dashboard</a>
+    <a href="{{ url_for('admin_config') }}">Konfigurasi</a>
+    <a href="{{ url_for('admin_data') }}">Kelola Data</a>
+    <a href="{{ url_for('admin_logout') }}" class="nav-logout">Logout</a>
+  </div>
+</nav>
+
+<div class="admin-page">
+  <div class="admin-container">
+    <h2 class="admin-page-title">Dashboard Admin</h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+      {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Stat cards -->
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-card-label">Total Data</div>
+        <div class="stat-card-value">{{ total }}</div>
+        <div class="stat-card-sub">pembacaan tersimpan</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Data Hari Ini</div>
+        <div class="stat-card-value">{{ today_count }}</div>
+        <div class="stat-card-sub">sejak 00:00 WIB</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Status Terkini</div>
+        <div class="stat-card-value" style="font-size:1.1rem; padding-top:.4rem;">
+          {% if latest %}
+            {% set s = latest['status_cuaca'] %}
+            <span class="badge-{{ s | lower }}">{{ s }}</span>
+          {% else %}
+            <span style="color:var(--color-muted);font-size:.95rem;">Belum ada data</span>
+          {% endif %}
+        </div>
+        <div class="stat-card-sub">
+          {% if latest %}{{ latest['kondisi_jemuran'] }}{% endif %}
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Alarm Buzzer</div>
+        <div class="stat-card-value" style="font-size:1.1rem; padding-top:.4rem;">
+          {% if config and config['alarm_aktif'] %}
+            <span style="color:var(--color-cerah);">Aktif ✓</span>
+          {% else %}
+            <span style="color:var(--color-muted);">Nonaktif</span>
+          {% endif %}
+        </div>
+        <div class="stat-card-sub">
+          {% if config %}
+            Batas HUJAN &lt; {{ config['threshold_hujan'] }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Last 5 readings -->
+    <div class="admin-card">
+      <div class="admin-card-title">5 Pembacaan Terakhir</div>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Timestamp</th>
+            <th>Nilai ADC</th>
+            <th>Status</th>
+            <th>Kondisi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if last5 %}
+          {% for r in last5 %}
+          {% set s = r['status_cuaca'] %}
+          <tr class="row-{{ s | lower }}">
+            <td>{{ r['id'] }}</td>
+            <td>{{ r['timestamp'] }}</td>
+            <td>{{ r['raw_value'] }}</td>
+            <td><span class="badge-{{ s | lower }}">{{ s }}</span></td>
+            <td>{{ r['kondisi_jemuran'] }}</td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;color:var(--color-muted);padding:1.5rem;">Belum ada data.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+      <div style="margin-top:.75rem;">
+        <a href="{{ url_for('admin_data') }}" class="btn-secondary">Lihat semua data →</a>
+      </div>
+    </div>
+
+    <!-- Quick links -->
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+      <a href="{{ url_for('admin_config') }}" class="btn-primary">⚙ Ubah Konfigurasi</a>
+      <a href="{{ url_for('admin_data') }}" class="btn-secondary">📋 Kelola Data</a>
+      <a href="/" class="btn-secondary">← Dashboard Publik</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}
